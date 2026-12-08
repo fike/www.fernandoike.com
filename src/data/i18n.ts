@@ -71,6 +71,7 @@ export const UI = {
       ossSection: 'Projetos Autorais & Ferramentas',
       contribSection: 'Contribuições & Histórico Open Source',
       sourceLink: 'Código-fonte',
+      docsLink: 'Documentação',
       privateLabel: 'R&D / Private Preview',
     },
     talks: {
@@ -169,6 +170,7 @@ export const UI = {
       ossSection: 'Authored Projects & Tooling',
       contribSection: 'Open Source Contributions & History',
       sourceLink: 'Source repository',
+      docsLink: 'Documentation',
       privateLabel: 'R&D / Private Preview',
     },
     talks: {

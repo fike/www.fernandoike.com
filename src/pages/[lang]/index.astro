@@ -106,10 +106,19 @@ const recentTalks = TALKS.slice(0, 4);
           </div>
           <div class="project-entry-foot">
             <span>{project.stack}</span>
-            {project.repoUrl && (
-              <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
-                GitHub →
-              </a>
+            {(project.docsUrl || project.repoUrl) && (
+              <span class="project-links-inline">
+                {project.docsUrl && (
+                  <a href={project.docsUrl} target="_blank" rel="noopener noreferrer">
+                    Docs →
+                  </a>
+                )}
+                {project.repoUrl && (
+                  <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
+                    GitHub →
+                  </a>
+                )}
+              </span>
             )}
           </div>
         </li>
