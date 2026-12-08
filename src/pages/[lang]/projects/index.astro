@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { CONTRIBUTIONS, PROJECTS } from '../../../data/projects';
+import { SITE, type Lang } from '../../../data/site';
+import { UI } from '../../../data/i18n';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'pt' } }, { params: { lang: 'en' } }];
+}
+
+const lang = Astro.params.lang as Lang;
+const altLang: Lang = lang === 'pt' ? 'en' : 'pt';
+const t = UI[lang];
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${t.projects.title} — ${SITE.name}`}
+  description={t.projects.description}
+  canonicalPath={`/${lang}/projects/`}
+  altLangPath={`/${altLang}/projects/`}
+>
+  <section class="page-header">
+    <h1>{t.projects.title}</h1>
+    <p>{t.projects.description}</p>
+  </section>
+
+  <section class="section-band" style="padding-top: 0;">
+    <div class="section-head">
+      <h2>{t.projects.ossSection}</h2>
+    </div>
+
+    <ul class="projects-ledger">
+      {PROJECTS.map((project) => (
+        <li class="project-entry">
+          <div>
+            <div class="project-entry-head">
+              <h3>
+                {project.repoUrl ? (
+                  <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
+                    {project.name}
+                  </a>
+                ) : (
+                  project.name
+                )}
+              </h3>
+              <span class="status-badge" data-status={project.status}>
+                {project.status === 'oss' ? project.license || 'Open Source' : t.projects.privateLabel}
+              </span>
+            </div>
+            <p style="margin-top: 0.65rem;">{project.summary[lang]}</p>
+          </div>
+          <div class="project-entry-foot">
+            <span>{project.stack}</span>
+            {project.repoUrl && (
+              <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
+                {t.projects.sourceLink} →
+              </a>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section-band">
+    <div class="section-head">
+      <h2>{t.projects.contribSection}</h2>
+    </div>
+
+    <ul class="ledger-list">
+      {CONTRIBUTIONS.map((item) => (
+        <li class="ledger-row">
+          <span class="ledger-date">{item.role[lang]}</span>
+          <div class="ledger-body">
+            <h3>{item.name}</h3>
+            <p class="ledger-desc">{item.detail[lang]}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>

@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T13:25:00Z",
+  "title": "Design System: Fernando Ike (@fike)",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Blueprint Ultramarine",
+        "canonical": "#1849a9",
+        "tonalRamp": ["#0a1d45", "#10357e", "#1849a9", "#2f66cc", "#5788e6", "#7aa7ff", "#b8d0ff", "#e5edff"]
+      },
+      "mineral-canvas": {
+        "role": "neutral",
+        "displayName": "Mineral Slate Canvas",
+        "canonical": "#f8fafc",
+        "tonalRamp": ["#0f131a", "#1e2633", "#334155", "#64748b", "#94a3b8", "#cbd5e1", "#eef2f7", "#f8fafc"]
+      },
+      "obsidian-canvas": {
+        "role": "neutral",
+        "displayName": "Obsidian Slate Canvas",
+        "canonical": "#0f131a",
+        "tonalRamp": ["#0f131a", "#161c26", "#1e2633", "#283242", "#3e4c63", "#94a3b8", "#b8c2d0", "#eef2f6"]
+      },
+      "ink-primary": {
+        "role": "neutral",
+        "displayName": "Primary Ink",
+        "canonical": "#111827",
+        "tonalRamp": ["#0b0f19", "#111827", "#1f2937", "#334155", "#4b5563", "#6b7280", "#9ca3af", "#e5e7eb"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display Serif", "purpose": "Home masthead thesis (h1)." },
+      "headline": { "displayName": "Headline Serif", "purpose": "Article and inner page titles (h1)." },
+      "title": { "displayName": "Section Title Serif", "purpose": "Section headers (h2) and ledger entry titles." },
+      "body": { "displayName": "Editorial Body Sans", "purpose": "Long-form prose (38rem max measure) and UI copy." },
+      "label": { "displayName": "Tabular & Code Mono", "purpose": "Dates, counts, reading time, tags, and code blocks." }
+    },
+    "shadows": [
+      {
+        "name": "dialog-overlay",
+        "value": "0 20px 50px rgba(0, 0, 0, 0.28)",
+        "purpose": "Top-layer separation for the native Pagefind search <dialog>."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "160ms interactive state transitions for links, buttons, and borders."
+      },
+      {
+        "name": "scroll-progress",
+        "value": "animation-timeline: scroll(root block)",
+        "purpose": "Compositor-only scaleX reading progress indicator on article pages."
+      }
+    ],
+    "breakpoints": [
+      { "name": "mobile-ledger", "value": "42rem" },
+      { "name": "tablet-grid", "value": "48rem" },
+      { "name": "nav-collapse", "value": "52rem" },
+      { "name": "masthead-stack", "value": "54rem" },
+      { "name": "toc-inline", "value": "62rem" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "High-contrast primary action button using Blueprint Ultramarine.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Explorar projetos</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0.55rem 1.05rem; border-radius: 4px; border: 1px solid transparent; background-color: var(--accent, #1849a9); color: var(--accent-ink, #ffffff); font-family: var(--font-sans, sans-serif); font-size: 0.9375rem; font-weight: 600; cursor: pointer; transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-btn-primary:hover { background-color: var(--accent-hover, #10357e); } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent, #1849a9); outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Secondary framed action button for archive navigation and search.",
+      "html": "<button class=\"ds-btn-secondary\" type=\"button\">Buscar no arquivo</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0.55rem 1.05rem; border-radius: 4px; border: 1px solid var(--border-strong, #b3c0d1); background-color: var(--bg-surface, #eef2f7); color: var(--text-primary, #111827); font-family: var(--font-sans, sans-serif); font-size: 0.9375rem; font-weight: 600; cursor: pointer; transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-btn-secondary:hover { border-color: var(--accent, #1849a9); color: var(--accent, #1849a9); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--accent, #1849a9); outline-offset: 3px; }"
+    },
+    {
+      "name": "Tag Pill",
+      "kind": "chip",
+      "refersTo": "tag-pill",
+      "description": "Monospace taxonomy pill linking to topic archives.",
+      "html": "<a class=\"ds-tag-pill\" href=\"#\">#opentelemetry</a>",
+      "css": ".ds-tag-pill { display: inline-flex; align-items: center; min-height: 2rem; padding: 0.2rem 0.6rem; border: 1px solid var(--border-subtle, #d9e1ec); border-radius: 4px; background-color: var(--bg-surface, #eef2f7); color: var(--text-secondary, #334155); font-family: var(--font-mono, monospace); font-size: 0.78rem; text-decoration: none; } .ds-tag-pill:hover { border-color: var(--accent, #1849a9); color: var(--accent, #1849a9); } .ds-tag-pill:focus-visible { outline: 2px solid var(--accent, #1849a9); outline-offset: 3px; }"
+    },
+    {
+      "name": "Project Ledger Entry",
+      "kind": "card",
+      "refersTo": "project-entry",
+      "description": "Flat tonal surface block presenting an open-source repository and stack metadata.",
+      "html": "<div class=\"ds-project-entry\"><div class=\"ds-project-head\"><strong>Uirapia</strong><span class=\"ds-badge\">Apache-2.0</span></div><p>Single-binary Rust AppSec engine for sub-second DX and AI agents.</p><div class=\"ds-project-foot\">Rust 2024 · AppSec · SARIF</div></div>",
+      "css": ".ds-project-entry { border: 1px solid var(--border-subtle, #d9e1ec); background-color: var(--bg-surface, #eef2f7); color: var(--text-primary, #111827); border-radius: 6px; padding: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem; } .ds-project-head { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--font-serif, serif); font-size: 1.25rem; } .ds-badge { font-family: var(--font-mono, monospace); font-size: 0.75rem; padding: 0.15rem 0.5rem; border: 1px solid var(--accent, #1849a9); color: var(--accent, #1849a9); background: var(--accent-soft, #e5edff); border-radius: 4px; } .ds-project-foot { padding-top: 0.65rem; border-top: 1px solid var(--border-subtle, #d9e1ec); font-family: var(--font-mono, monospace); font-size: 0.8rem; color: var(--text-muted, #4b5563); }"
+    },
+    {
+      "name": "Search Input",
+      "kind": "input",
+      "refersTo": "search-input",
+      "description": "Framed search input inside Pagefind dialog and archive filter.",
+      "html": "<input class=\"ds-input\" type=\"search\" placeholder=\"Buscar no arquivo...\" />",
+      "css": ".ds-input { width: 100%; min-height: 2.75rem; padding: 0.55rem 0.85rem; border: 1px solid var(--border-strong, #b3c0d1); border-radius: 4px; background-color: var(--bg-elevated, #ffffff); color: var(--text-primary, #111827); font-family: var(--font-sans, sans-serif); font-size: 1rem; } .ds-input:focus-visible { outline: 2px solid var(--accent, #1849a9); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Systems & Editorial Ledger",
+    "overview": "The visual language pairs an archival engineering ledger with crisp long-form technical publishing. Every layout decision privileges direct evidence over ornament: active Rust open-source work, tabular dates, high-contrast prose, and deterministic navigation replace legacy card clutter and promotional hero chrome. Light and dark themes operate natively through CSS color-scheme: light dark and light-dark() with prefers-color-scheme fallbacks and instant pre-paint persistence.",
+    "keyCharacteristics": [
+      "Self-hosted variable typography (Source Serif 4, Public Sans, JetBrains Mono) with zero external font CDNs.",
+      "Hairline 1px borders and surface contrast replacing decorative drop shadows.",
+      "Tabular numeric alignment (font-variant-numeric: tabular-nums) on all dates, counts, and reading times.",
+      "Native browser surfaces (::selection, caret-color, scrollbar-color, <dialog>, @view-transition, animation-timeline: scroll())."
+    ],
+    "rules": [
+      {
+        "name": "The Contrast Floor Rule",
+        "body": "Even muted metadata, dates, and code labels must maintain at least 4.5:1 contrast against their parent surface in both light and dark modes.",
+        "section": "colors"
+      },
+      {
+        "name": "The Single Accent Rule",
+        "body": "Blueprint Ultramarine is the sole chromatic accent across the interface; status distinction uses border weight and concise text labels rather than decorative rainbow badges.",
+        "section": "colors"
+      },
+      {
+        "name": "The Readable Measure Rule",
+        "body": "Long-form prose containers never exceed 38rem (--max-width-prose) and apply text-wrap: pretty on paragraphs and text-wrap: balance on headings (h1-h4).",
+        "section": "typography"
+      },
+      {
+        "name": "The Honest Monospace Rule",
+        "body": "JetBrains Mono is reserved strictly for code, tabular dates/counts (font-variant-numeric: tabular-nums), handles, and keyboard hints — never as decorative styling on prose headings.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Cards, ledger rows, and code containers use 1px borders and surface shifts; interactive hover transitions border color and ink without synthetic elevation jumps.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep color-scheme: light dark on :root and use semantic CSS variables (--bg-*, --text-*, --accent) across every component.",
+      "Do preserve 38rem max prose measure (--max-width-prose) and tabular-nums on all dates and counts.",
+      "Do ensure every interactive element satisfies at least 2.5rem-2.75rem hit height and keeps visible :focus-visible outlines (2px solid var(--accent))."
+    ],
+    "donts": [
+      "Don't reintroduce warm cream/beige backgrounds or gray-on-white low-contrast metadata (< 4.5:1).",
+      "Don't add eyebrow kickers above headings, numbered decorative section badges (01 / 02), or third-party tracking scripts.",
+      "Don't lock mobile viewport scaling (maximum-scale=1) or omit explicit lang attributes (pt-BR / en)."
+    ]
+  }
+}

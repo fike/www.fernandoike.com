@@ -1,0 +1,68 @@
+---
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/layout.css';
+import '../styles/prose.css';
+import '../styles/components.css';
+
+import BaseHead, { type ArticleMeta } from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SearchDialog from '../components/SearchDialog.astro';
+import type { Lang } from '../data/site';
+import { UI } from '../data/i18n';
+
+export interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  canonicalPath: string;
+  altLangPath?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  article?: ArticleMeta;
+  noindex?: boolean;
+  showReadingProgress?: boolean;
+}
+
+const {
+  lang,
+  title,
+  description,
+  canonicalPath,
+  altLangPath,
+  ogImage,
+  ogType,
+  article,
+  noindex,
+  showReadingProgress = false,
+} = Astro.props;
+
+const t = UI[lang];
+---
+
+<!doctype html>
+<html lang={t.htmlLang}>
+  <head>
+    <BaseHead
+      lang={lang}
+      title={title}
+      description={description}
+      canonicalPath={canonicalPath}
+      altLangPath={altLangPath}
+      ogImage={ogImage}
+      ogType={ogType}
+      article={article}
+      noindex={noindex}
+    />
+  </head>
+  <body>
+    {showReadingProgress && <div class="reading-progress" aria-hidden="true"></div>}
+    <Header lang={lang} currentPath={canonicalPath} altLangPath={altLangPath} />
+    <main id="main-content" class="main-content container">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <SearchDialog lang={lang} />
+  </body>
+</html>

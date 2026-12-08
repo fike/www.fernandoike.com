@@ -1,0 +1,67 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { hugoUrlize, SITE, type Lang } from '../../../data/site';
+import { UI } from '../../../data/i18n';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'pt' } }, { params: { lang: 'en' } }];
+}
+
+const lang = Astro.params.lang as Lang;
+const altLang: Lang = lang === 'pt' ? 'en' : 'pt';
+const t = UI[lang];
+
+const posts = await getCollection('posts', ({ data }) => data.lang === lang && !data.draft);
+const counts = new Map<string, { label: string; count: number }>();
+
+for (const post of posts) {
+  for (const cat of post.data.categories) {
+    const slug = hugoUrlize(cat);
+    if (!slug) continue;
+    const entry = counts.get(slug);
+    if (entry) {
+      entry.count += 1;
+    } else {
+      counts.set(slug, { label: cat, count: 1 });
+    }
+  }
+}
+
+const sortedCategories = [...counts.entries()].sort(
+  (a, b) => b[1].count - a[1].count || a[0].localeCompare(b[0])
+);
+const pageTitle = lang === 'pt' ? 'Categorias' : 'Categories';
+const pageDesc =
+  lang === 'pt'
+    ? 'Categorias históricas catalogadas nos artigos em português.'
+    : 'Historical categories cataloged across English articles.';
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${pageTitle} — ${SITE.name}`}
+  description={pageDesc}
+  canonicalPath={`/${lang}/categories/`}
+  altLangPath={`/${altLang}/categories/`}
+  noindex={true}
+>
+  <section class="page-header">
+    <h1>{pageTitle} <span class="mono-data" style="font-size: 0.6em; color: var(--text-muted);">({sortedCategories.length})</span></h1>
+    <p>{pageDesc}</p>
+    <p style="margin-top: 0.75rem;">
+      <a href={`/${lang}/tags/`}>{t.posts.tagsLink}</a>
+    </p>
+  </section>
+
+  <ul class="tag-index-grid">
+    {sortedCategories.map(([slug, info]) => (
+      <li>
+        <a class="tag-index-link" href={`/${lang}/categories/${slug}/`}>
+          <span>{info.label}</span>
+          <span class="tag-index-count">{info.count}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>

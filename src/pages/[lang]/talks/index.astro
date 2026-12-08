@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { TALKS } from '../../../data/talks';
+import { SITE, type Lang } from '../../../data/site';
+import { UI } from '../../../data/i18n';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'pt' } }, { params: { lang: 'en' } }];
+}
+
+const lang = Astro.params.lang as Lang;
+const altLang: Lang = lang === 'pt' ? 'en' : 'pt';
+const t = UI[lang];
+
+const talks = TALKS.filter((item) => item.kind === 'talk');
+const podcasts = TALKS.filter((item) => item.kind === 'podcast');
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${t.talks.title} — ${SITE.name}`}
+  description={t.talks.description}
+  canonicalPath={`/${lang}/talks/`}
+  altLangPath={`/${altLang}/talks/`}
+>
+  <section class="page-header">
+    <h1>{t.talks.title}</h1>
+    <p>{t.talks.description}</p>
+  </section>
+
+  <section class="section-band" style="padding-top: 0;">
+    <div class="section-head">
+      <h2>{t.talks.talksSection}</h2>
+    </div>
+
+    <ul class="ledger-list">
+      {talks.map((item) => (
+        <li class="ledger-row">
+          <span class="ledger-date">{item.year}</span>
+          <div class="ledger-body">
+            <h3>
+              {item.articleUrl ? <a href={item.articleUrl}>{item.title[lang]}</a> : item.title[lang]}
+            </h3>
+            <p class="ledger-desc">
+              <strong>{item.event}</strong>: {item.summary[lang]}
+            </p>
+            {item.articleUrl && (
+              <div class="ledger-meta-inline">
+                <a href={item.articleUrl}>{t.talks.readNotes}</a>
+              </div>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section-band">
+    <div class="section-head">
+      <h2>{t.talks.podcastsSection}</h2>
+    </div>
+
+    <ul class="ledger-list">
+      {podcasts.map((item) => (
+        <li class="ledger-row">
+          <span class="ledger-date">{item.year}</span>
+          <div class="ledger-body">
+            <h3>
+              {item.articleUrl ? <a href={item.articleUrl}>{item.title[lang]}</a> : item.title[lang]}
+            </h3>
+            <p class="ledger-desc">
+              <strong>{item.event}</strong>: {item.summary[lang]}
+            </p>
+            {item.articleUrl && (
+              <div class="ledger-meta-inline">
+                <a href={item.articleUrl}>{t.talks.readNotes}</a>
+              </div>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>

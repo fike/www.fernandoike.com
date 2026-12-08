@@ -1,0 +1,183 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  formatDate,
+  formatIsoDate,
+  getPostExcerpt,
+  getPostUrl,
+  getReadingTimeMinutes,
+  SITE,
+  sortPostsDesc,
+  type Lang,
+} from '../../data/site';
+import { UI } from '../../data/i18n';
+import { PROJECTS } from '../../data/projects';
+import { TALKS } from '../../data/talks';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'pt' } }, { params: { lang: 'en' } }];
+}
+
+const lang = Astro.params.lang as Lang;
+const altLang: Lang = lang === 'pt' ? 'en' : 'pt';
+const t = UI[lang];
+
+const allPosts = await getCollection('posts', ({ data }) => data.lang === lang && !data.draft);
+const sortedPosts = sortPostsDesc(allPosts);
+const recentPosts = sortedPosts.slice(0, 6);
+const featuredProjects = PROJECTS.filter((p) => p.featured);
+const recentTalks = TALKS.slice(0, 4);
+---
+
+<BaseLayout
+  lang={lang}
+  title={t.siteTitle}
+  description={t.siteDescription}
+  canonicalPath={`/${lang}/`}
+  altLangPath={`/${altLang}/`}
+>
+  <section class="home-masthead">
+    <div>
+      <h1 class="masthead-title">{t.home.headline}</h1>
+      <p class="masthead-lead">{t.home.lead}</p>
+      <div class="masthead-actions">
+        <a class="btn btn-primary" href={`/${lang}/projects/`}>{t.home.ctaProjects}</a>
+        <a class="btn btn-secondary" href={`/${lang}/posts/`}>{t.home.ctaPosts}</a>
+        <button type="button" class="btn btn-secondary" data-open-search>
+          {t.home.ctaSearch}
+        </button>
+      </div>
+    </div>
+
+    <aside class="masthead-aside" aria-label={t.home.focusTitle}>
+      <div class="portrait-row">
+        <img
+          src={SITE.avatar}
+          alt={t.home.portraitAlt}
+          width="72"
+          height="72"
+          class="portrait-img"
+          loading="eager"
+          decoding="async"
+        />
+        <div class="portrait-meta">
+          <h2>{SITE.name}</h2>
+          <p>{t.home.roleSummary}</p>
+        </div>
+      </div>
+
+      <ul class="focus-list">
+        {t.home.focusItems.map((item) => (
+          <li>
+            <span class="focus-key">{item.key}</span>
+            <span class="focus-val">{item.val}</span>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  </section>
+
+  <section class="section-band">
+    <div class="section-head">
+      <h2>{t.home.projectsHeading}</h2>
+      <a class="section-link" href={`/${lang}/projects/`}>{t.home.projectsAllLink}</a>
+    </div>
+
+    <ul class="projects-ledger">
+      {featuredProjects.map((project) => (
+        <li class="project-entry">
+          <div>
+            <div class="project-entry-head">
+              <h3>
+                {project.repoUrl ? (
+                  <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
+                    {project.name}
+                  </a>
+                ) : (
+                  project.name
+                )}
+              </h3>
+              <span class="status-badge" data-status={project.status}>
+                {project.status === 'oss' ? project.license || 'Open Source' : t.projects.privateLabel}
+              </span>
+            </div>
+            <p style="margin-top: 0.65rem;">{project.summary[lang]}</p>
+          </div>
+          <div class="project-entry-foot">
+            <span>{project.stack}</span>
+            {project.repoUrl && (
+              <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
+                GitHub →
+              </a>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section-band">
+    <div class="section-head">
+      <h2>{t.home.postsHeading}</h2>
+      <a class="section-link" href={`/${lang}/posts/`}>
+        {lang === 'pt'
+          ? `Ver todos os ${sortedPosts.length} artigos →`
+          : `View all ${sortedPosts.length} English articles →`}
+      </a>
+    </div>
+
+    <ul class="ledger-list">
+      {recentPosts.map((post) => {
+        const url = getPostUrl(post);
+        const readingTime = getReadingTimeMinutes(post.body);
+        const iso = formatIsoDate(post.data.year, post.data.month, post.data.day);
+        return (
+          <li class="ledger-row">
+            <time class="ledger-date" datetime={iso}>
+              {formatDate(post.data.date, lang)}
+            </time>
+            <div class="ledger-body">
+              <h3>
+                <a href={url}>{post.data.title}</a>
+              </h3>
+              <p class="ledger-desc">{getPostExcerpt(post, 155)}</p>
+              <div class="ledger-meta-inline">
+                <span class="mono-data">{t.posts.readingTime(readingTime)}</span>
+                {post.data.tags.slice(0, 3).map((tag) => (
+                  <span>#{tag}</span>
+                ))}
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+
+  <section class="section-band">
+    <div class="section-head">
+      <h2>{t.home.talksHeading}</h2>
+      <a class="section-link" href={`/${lang}/talks/`}>{t.home.talksAllLink}</a>
+    </div>
+    <p class="ledger-desc" style="margin-bottom: 1.25rem;">{t.home.talksSummary}</p>
+
+    <ul class="ledger-list">
+      {recentTalks.map((talk) => (
+        <li class="ledger-row">
+          <span class="ledger-date">{talk.year}</span>
+          <div class="ledger-body">
+            <h3>
+              {talk.articleUrl ? (
+                <a href={talk.articleUrl}>{talk.title[lang]}</a>
+              ) : (
+                talk.title[lang]
+              )}
+            </h3>
+            <p class="ledger-desc">{talk.event}: {talk.summary[lang]}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>

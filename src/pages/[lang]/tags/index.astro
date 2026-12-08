@@ -1,0 +1,56 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { hugoUrlize, SITE, type Lang } from '../../../data/site';
+import { UI } from '../../../data/i18n';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'pt' } }, { params: { lang: 'en' } }];
+}
+
+const lang = Astro.params.lang as Lang;
+const altLang: Lang = lang === 'pt' ? 'en' : 'pt';
+const t = UI[lang];
+
+const posts = await getCollection('posts', ({ data }) => data.lang === lang && !data.draft);
+const counts = new Map<string, { label: string; count: number }>();
+
+for (const post of posts) {
+  for (const tag of post.data.tags) {
+    const slug = hugoUrlize(tag);
+    if (!slug) continue;
+    const entry = counts.get(slug);
+    if (entry) {
+      entry.count += 1;
+    } else {
+      counts.set(slug, { label: tag, count: 1 });
+    }
+  }
+}
+
+const sortedTags = [...counts.entries()].sort((a, b) => b[1].count - a[1].count || a[0].localeCompare(b[0]));
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${t.tags.title} — ${SITE.name}`}
+  description={t.tags.description}
+  canonicalPath={`/${lang}/tags/`}
+  altLangPath={`/${altLang}/tags/`}
+>
+  <section class="page-header">
+    <h1>{t.tags.title} <span class="mono-data" style="font-size: 0.6em; color: var(--text-muted);">({sortedTags.length})</span></h1>
+    <p>{t.tags.description}</p>
+  </section>
+
+  <ul class="tag-index-grid">
+    {sortedTags.map(([slug, info]) => (
+      <li>
+        <a class="tag-index-link" href={`/${lang}/tags/${slug}/`}>
+          <span>#{info.label}</span>
+          <span class="tag-index-count">{info.count}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>

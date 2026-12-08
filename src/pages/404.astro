@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  lang="pt"
+  title="404 — Página não encontrada · Fernando Ike"
+  description="O endereço solicitado não foi encontrado em www.fernandoike.com."
+  canonicalPath="/404.html"
+  noindex={true}
+>
+  <section class="page-header">
+    <h1>404 — Página não encontrada</h1>
+    <p>
+      O caminho solicitado não existe ou foi movido. Use a busca ou escolha um dos pontos de entrada abaixo.
+    </p>
+  </section>
+
+  <div class="masthead-actions">
+    <button type="button" class="btn btn-primary" data-open-search>
+      Buscar no arquivo
+    </button>
+    <a class="btn btn-secondary" href="/pt/">Ir para /pt/</a>
+    <a class="btn btn-secondary" href="/en/">Go to /en/</a>
+  </div>
+</BaseLayout>

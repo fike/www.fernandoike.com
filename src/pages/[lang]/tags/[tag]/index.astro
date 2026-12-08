@@ -1,0 +1,93 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import {
+  formatDate,
+  formatIsoDate,
+  getPostExcerpt,
+  getPostUrl,
+  getReadingTimeMinutes,
+  hugoUrlize,
+  SITE,
+  sortPostsDesc,
+  type Lang,
+} from '../../../../data/site';
+import { UI } from '../../../../data/i18n';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  const paths = [];
+
+  for (const lang of ['pt', 'en'] as const) {
+    const langPosts = sortPostsDesc(posts.filter((p) => p.data.lang === lang));
+    const map = new Map<string, { label: string; items: typeof langPosts }>();
+
+    for (const post of langPosts) {
+      for (const tag of post.data.tags) {
+        const slug = hugoUrlize(tag);
+        if (!slug) continue;
+        if (!map.has(slug)) {
+          map.set(slug, { label: tag, items: [] });
+        }
+        const entry = map.get(slug)!;
+        if (!entry.items.some((p) => p.id === post.id)) {
+          entry.items.push(post);
+        }
+      }
+    }
+
+    for (const [slug, data] of map.entries()) {
+      paths.push({
+        params: { lang, tag: slug },
+        props: { label: data.label, items: data.items },
+      });
+    }
+  }
+
+  return paths;
+}
+
+const lang = Astro.params.lang as Lang;
+const tagSlug = Astro.params.tag as string;
+const { label, items } = Astro.props;
+const t = UI[lang];
+---
+
+<BaseLayout
+  lang={lang}
+  title={`#${label} — ${SITE.name}`}
+  description={t.tags.postsTagged(label, items.length)}
+  canonicalPath={`/${lang}/tags/${tagSlug}/`}
+>
+  <section class="page-header">
+    <h1>#{label}</h1>
+    <p>{t.tags.postsTagged(label, items.length)}</p>
+    <p style="margin-top: 0.75rem;">
+      <a href={`/${lang}/tags/`}>{t.tags.allTags}</a>
+    </p>
+  </section>
+
+  <ul class="ledger-list">
+    {items.map((post) => {
+      const url = getPostUrl(post);
+      const iso = formatIsoDate(post.data.year, post.data.month, post.data.day);
+      const readingTime = getReadingTimeMinutes(post.body);
+      return (
+        <li class="ledger-row">
+          <time class="ledger-date" datetime={iso}>
+            {formatDate(post.data.date, lang)}
+          </time>
+          <div class="ledger-body">
+            <h3>
+              <a href={url}>{post.data.title}</a>
+            </h3>
+            <p class="ledger-desc">{getPostExcerpt(post, 150)}</p>
+            <div class="ledger-meta-inline">
+              <span class="mono-data">{t.posts.readingTime(readingTime)}</span>
+            </div>
+          </div>
+        </li>
+      );
+    })}
+  </ul>
+</BaseLayout>

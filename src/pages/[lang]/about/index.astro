@@ -1,0 +1,99 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { SITE, type Lang } from '../../../data/site';
+import { UI } from '../../../data/i18n';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'pt' } }, { params: { lang: 'en' } }];
+}
+
+const lang = Astro.params.lang as Lang;
+const altLang: Lang = lang === 'pt' ? 'en' : 'pt';
+const t = UI[lang];
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${t.about.title} — ${SITE.name}`}
+  description={t.about.description}
+  canonicalPath={`/${lang}/about/`}
+  altLangPath={`/${altLang}/about/`}
+>
+  <section class="page-header">
+    <h1>{t.about.title}</h1>
+    <p>{t.about.description}</p>
+  </section>
+
+  <div class="prose" data-pagefind-body data-pagefind-meta={`language:${lang}`}>
+    <figure style="display: flex; align-items: center; gap: 1.25rem; margin: 0 0 2rem;">
+      <img
+        src={SITE.avatar}
+        alt={t.home.portraitAlt}
+        width="96"
+        height="96"
+        class="portrait-img"
+        style="width: 96px; height: 96px; margin: 0;"
+      />
+      <figcaption style="color: var(--text-secondary); font-size: 0.95rem;">
+        <strong style="color: var(--text-primary); display: block; font-size: 1.1rem;">Fernando Ike (fike)</strong>
+        {t.home.roleSummary}
+      </figcaption>
+    </figure>
+
+    {lang === 'pt' ? (
+      <>
+        <p>
+          Olá! Sou Fernando Ike, também conhecido como <strong>fike</strong>. Trabalho com computação e infraestrutura desde os tempos em que a internet discada rodava a 14.4k, passando por papéis de administração de sistemas, liderança técnica, engenharia de plataforma e desenvolvimento de software.
+        </p>
+
+        <h2>Foco atual</h2>
+        <p>
+          Hoje concentro meu trabalho na interseção entre <strong>Engenharia de Software</strong>, <strong>Application Security (AppSec)</strong>, <strong>Plataforma / DevOps</strong> e tooling em <strong>Rust</strong>, incluindo o motor AppSec single-binary <a href="https://github.com/fike/uirapia" target="_blank" rel="noopener noreferrer">Uirapia</a>, o servidor de mocks de alta vazão com OpenTelemetry <a href="https://github.com/fike/molock" target="_blank" rel="noopener noreferrer">Molock</a>, experimentos de CI/CD especulativo (<strong>Sumex</strong>) e o sistema de fluxo Lean <a href="https://github.com/fike/kanbrio" target="_blank" rel="noopener noreferrer">Kanbrio</a>.
+        </p>
+
+        <h2>Comunidade & Software Livre</h2>
+        <p>
+          Ao longo dos anos contribuí para projetos e comunidades como <strong>Debian</strong>, <strong>PostgreSQL Brasil</strong> e <strong>Zabbix</strong>. Meus interesses contínuos incluem transformar engenharia e operação por meio de práticas de <strong>DevOps</strong>, <strong>SRE</strong>, <strong>Observabilidade</strong>, <strong>Lean</strong> e <strong>Toyota Production System</strong>. Também participei da organização do Meetup Docker São Paulo, do DevOpsDays São Paulo e dos podcasts <em>PontoCafé</em> e <em>Na Estrada DevOps</em>.
+        </p>
+
+        <h2>Contato</h2>
+        <p>
+          Se quiser conversar sobre engenharia, segurança de aplicações, open-source ou convites para palestras, use os canais diretos abaixo:
+        </p>
+        <ul>
+          <li>GitHub: <a href={SITE.social.github} target="_blank" rel="noopener noreferrer">github.com/fike</a></li>
+          <li>LinkedIn: <a href={SITE.social.linkedin} target="_blank" rel="noopener noreferrer">linkedin.com/in/fernandoike</a></li>
+          <li>YouTube: <a href={SITE.social.youtube} target="_blank" rel="noopener noreferrer">Canal no YouTube</a></li>
+          <li>E-mail: <a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+        </ul>
+      </>
+    ) : (
+      <>
+        <p>
+          Hello! I am Fernando Ike, also known as <strong>fike</strong>. I have been working in computing and infrastructure since the days of 14.4k dial-up modems, spanning roles across systems administration, technical leadership, platform engineering, and software development.
+        </p>
+
+        <h2>Current focus</h2>
+        <p>
+          My current work sits at the intersection of <strong>Software Engineering</strong>, <strong>Application Security (AppSec)</strong>, <strong>Platform / DevOps</strong>, and <strong>Rust</strong> tooling, including the single-binary AppSec engine <a href="https://github.com/fike/uirapia" target="_blank" rel="noopener noreferrer">Uirapia</a>, the OpenTelemetry-native high-throughput mock server <a href="https://github.com/fike/molock" target="_blank" rel="noopener noreferrer">Molock</a>, speculative CI/CD research (<strong>Sumex</strong>), and the Lean workflow tool <a href="https://github.com/fike/kanbrio" target="_blank" rel="noopener noreferrer">Kanbrio</a>.
+        </p>
+
+        <h2>Open Source & Community</h2>
+        <p>
+          Over the years I have contributed to open-source communities including <strong>Debian</strong>, <strong>PostgreSQL Brasil</strong>, and <strong>Zabbix</strong>. My ongoing interests focus on how organizations evolve toward high-performing engineering through <strong>DevOps</strong>, <strong>SRE</strong>, <strong>Observability</strong>, <strong>Lean</strong>, and the <strong>Toyota Production System</strong>. I have also co-organized the Docker São Paulo Meetup, DevOpsDays São Paulo, and co-hosted the <em>PontoCafé</em> and <em>Na Estrada DevOps</em> podcasts.
+        </p>
+
+        <h2>Contact</h2>
+        <p>
+          If you would like to discuss software engineering, AppSec, open source, or speaking invitations, reach out through any of the channels below:
+        </p>
+        <ul>
+          <li>GitHub: <a href={SITE.social.github} target="_blank" rel="noopener noreferrer">github.com/fike</a></li>
+          <li>LinkedIn: <a href={SITE.social.linkedin} target="_blank" rel="noopener noreferrer">linkedin.com/in/fernandoike</a></li>
+          <li>YouTube: <a href={SITE.social.youtube} target="_blank" rel="noopener noreferrer">YouTube Channel</a></li>
+          <li>Email: <a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+        </ul>
+      </>
+    )}
+  </div>
+</BaseLayout>
