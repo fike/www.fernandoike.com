@@ -1,0 +1,160 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import {
+  formatDate,
+  formatIsoDate,
+  getPostExcerpt,
+  getPostUrl,
+  getReadingTimeMinutes,
+  hugoUrlize,
+  SITE,
+} from '../data/site';
+import { UI } from '../data/i18n';
+
+export interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+export interface Props {
+  post: CollectionEntry<'posts'>;
+  headings: Heading[];
+  prevPost?: CollectionEntry<'posts'> | null;
+  nextPost?: CollectionEntry<'posts'> | null;
+}
+
+const { post, headings, prevPost, nextPost } = Astro.props;
+const lang = post.data.lang;
+const t = UI[lang];
+const canonicalPath = getPostUrl(post);
+const excerpt = getPostExcerpt(post);
+const readingTime = getReadingTimeMinutes(post.body);
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const showToc = tocHeadings.length >= 3;
+const ogImage = `/og/${lang}/${post.data.year}/${post.data.month}/${post.data.day}/${post.data.postSlug}.png`;
+const isoDate = formatIsoDate(post.data.year, post.data.month, post.data.day);
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${post.data.title} — ${SITE.name}`}
+  description={excerpt}
+  canonicalPath={canonicalPath}
+  ogImage={ogImage}
+  ogType="article"
+  article={{
+    publishedTime: post.data.date.toISOString(),
+    tags: post.data.tags,
+  }}
+  showReadingProgress={true}
+>
+  <article data-pagefind-body data-pagefind-meta={`language:${lang}`}>
+    <header class="article-header">
+      <h1 data-pagefind-meta="title">{post.data.title}</h1>
+      <div class="article-meta">
+        <time datetime={isoDate}>{formatDate(post.data.date, lang)}</time>
+        <span aria-hidden="true">·</span>
+        <span class="article-reading-time">{t.posts.readingTime(readingTime)}</span>
+      </div>
+      {post.data.tags.length > 0 && (
+        <ul class="article-tags" aria-label="Tags">
+          {post.data.tags.map((tag) => (
+            <li>
+              <a class="tag-pill" href={`/${lang}/tags/${hugoUrlize(tag)}/`}>
+                #{tag}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </header>
+
+    <div class={showToc ? 'article-shell' : ''}>
+      <div class="prose" id="article-prose">
+        <slot />
+      </div>
+
+      {showToc && (
+        <aside class="article-toc" aria-label={t.posts.tocHeading}>
+          <h2>{t.posts.tocHeading}</h2>
+          <ul>
+            {tocHeadings.map((h) => (
+              <li data-depth={h.depth}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+    </div>
+
+    <div class="article-meta" style="margin-top: 2rem;">
+      <a href={`/${lang}/posts/`}>{t.posts.backToArchive}</a>
+    </div>
+
+    {(prevPost || nextPost) && (
+      <nav class="article-nav" aria-label="Article pagination">
+        {prevPost && (
+          <a class="article-nav-item prev" href={getPostUrl(prevPost)}>
+            <span class="article-nav-dir">← {t.posts.prevPost}</span>
+            <span class="article-nav-title">{prevPost.data.title}</span>
+          </a>
+        )}
+        {nextPost && (
+          <a class="article-nav-item next" href={getPostUrl(nextPost)}>
+            <span class="article-nav-dir">{t.posts.nextPost} →</span>
+            <span class="article-nav-title">{nextPost.data.title}</span>
+          </a>
+        )}
+      </nav>
+    )}
+  </article>
+
+  <script
+    is:inline
+    define:vars={{ copyLabel: t.posts.copyCode, copiedLabel: t.posts.copiedCode }}
+  >
+    (function () {
+      var prose = document.getElementById('article-prose');
+      if (!prose) return;
+      var blocks = prose.querySelectorAll('pre.astro-code');
+      blocks.forEach(function (pre) {
+        if (pre.parentElement && pre.parentElement.classList.contains('code-block-wrap')) return;
+        var wrap = document.createElement('div');
+        wrap.className = 'code-block-wrap';
+
+        var bar = document.createElement('div');
+        bar.className = 'code-block-bar';
+
+        var langLabel = document.createElement('span');
+        langLabel.textContent = pre.getAttribute('data-language') || 'text';
+
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'code-copy-btn';
+        btn.textContent = copyLabel;
+
+        btn.addEventListener('click', async function () {
+          var codeEl = pre.querySelector('code');
+          var text = codeEl ? codeEl.innerText : pre.innerText;
+          try {
+            await navigator.clipboard.writeText(text);
+            btn.textContent = copiedLabel;
+            setTimeout(function () {
+              btn.textContent = copyLabel;
+            }, 1800);
+          } catch (_) {}
+        });
+
+        bar.appendChild(langLabel);
+        bar.appendChild(btn);
+
+        pre.parentNode.insertBefore(wrap, pre);
+        wrap.appendChild(bar);
+        wrap.appendChild(pre);
+      });
+    })();
+  </script>
+</BaseLayout>

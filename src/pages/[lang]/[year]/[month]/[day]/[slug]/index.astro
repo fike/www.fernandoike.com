@@ -1,0 +1,44 @@
+---
+import { getCollection, render } from 'astro:content';
+import PostLayout from '../../../../../../layouts/PostLayout.astro';
+import { sortPostsDesc } from '../../../../../../data/site';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !data.draft);
+
+  const byLang = {
+    pt: sortPostsDesc(posts.filter((p) => p.data.lang === 'pt')),
+    en: sortPostsDesc(posts.filter((p) => p.data.lang === 'en')),
+  };
+
+  return posts.map((post) => {
+    const list = byLang[post.data.lang];
+    const idx = list.findIndex((p) => p.id === post.id);
+    // list is descending: idx + 1 is older (prev), idx - 1 is newer (next)
+    const prevPost = idx >= 0 && idx + 1 < list.length ? list[idx + 1] : null;
+    const nextPost = idx > 0 ? list[idx - 1] : null;
+
+    return {
+      params: {
+        lang: post.data.lang,
+        year: post.data.year,
+        month: post.data.month,
+        day: post.data.day,
+        slug: post.data.postSlug,
+      },
+      props: {
+        post,
+        prevPost,
+        nextPost,
+      },
+    };
+  });
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+---
+
+<PostLayout post={post} headings={headings} prevPost={prevPost} nextPost={nextPost}>
+  <Content />
+</PostLayout>

@@ -1,0 +1,24 @@
+---
+import { SITE, type Lang } from '../data/site';
+import { UI } from '../data/i18n';
+
+export interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = UI[lang];
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p style="margin: 0;">{t.footer.note}</p>
+    <ul class="footer-links">
+      <li><a href={SITE.social.github} target="_blank" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href={SITE.social.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+      <li><a href={SITE.social.youtube} target="_blank" rel="noopener noreferrer">YouTube</a></li>
+      <li><a href="/pt/index.xml">{t.footer.rss}</a></li>
+      <li><a href="/en/index.xml">{t.footer.rssEn}</a></li>
+    </ul>
+  </div>
+</footer>

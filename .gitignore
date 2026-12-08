@@ -1,4 +1,17 @@
-hugo_deploy.sh
-public
+# Dependencies & Build
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+
+# Editor & OS
 .DS_Store
-.vscode
+.vscode/
+.idea/
+
+# Impeccable runtime artifacts (keep PRODUCT.md, DESIGN.md, config.json, surfaces/, design.json)
+.impeccable/questions/
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/config.local.json

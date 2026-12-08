@@ -1,19 +1,28 @@
-[context.deploy-preview.environment]
-  HUGO_VERSION = "0.55.1"
+[build]
+  command = "npm run build"
+  publish = "dist"
 
+[build.environment]
+  NODE_VERSION = "22"
 
-[context.production.environment]
-   HUGO_VERSION = "0.55.1"
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
 
-[[redirects]]
-  from = "/tags/english"
-  to = "/en/"
-  status = 301
-  force = true
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
 
-[[redirects]]
-  from = "/*"
-  to = "/pt/:splat"
-  status = 301
-  force = false
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
 
+[[headers]]
+  for = "/pagefind/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"

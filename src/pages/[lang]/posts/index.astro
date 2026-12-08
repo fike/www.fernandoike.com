@@ -1,0 +1,126 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import {
+  formatDate,
+  formatIsoDate,
+  getPostExcerpt,
+  getPostUrl,
+  getReadingTimeMinutes,
+  hugoUrlize,
+  SITE,
+  sortPostsDesc,
+  type Lang,
+} from '../../../data/site';
+import { UI } from '../../../data/i18n';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'pt' } }, { params: { lang: 'en' } }];
+}
+
+const lang = Astro.params.lang as Lang;
+const altLang: Lang = lang === 'pt' ? 'en' : 'pt';
+const t = UI[lang];
+
+const posts = sortPostsDesc(
+  await getCollection('posts', ({ data }) => data.lang === lang && !data.draft)
+);
+
+const byYear = new Map<string, typeof posts>();
+for (const post of posts) {
+  const y = post.data.year;
+  if (!byYear.has(y)) byYear.set(y, []);
+  byYear.get(y)!.push(post);
+}
+const years = [...byYear.entries()].sort((a, b) => Number(b[0]) - Number(a[0]));
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${t.posts.title} (${posts.length}) — ${SITE.name}`}
+  description={t.posts.description}
+  canonicalPath={`/${lang}/posts/`}
+  altLangPath={`/${altLang}/posts/`}
+>
+  <section class="page-header">
+    <h1>{t.posts.title} <span class="mono-data" style="font-size: 0.6em; color: var(--text-muted);">({posts.length})</span></h1>
+    <p>{t.posts.description}</p>
+    <p style="margin-top: 0.75rem;">
+      <a href={`/${lang}/tags/`}>{t.posts.tagsLink}</a>
+    </p>
+  </section>
+
+  <div class="filter-controls">
+    <label for="archive-filter-input">{t.posts.filterLabel}</label>
+    <input
+      id="archive-filter-input"
+      type="search"
+      placeholder={t.posts.filterPlaceholder}
+      autocomplete="off"
+    />
+    <button type="button" class="btn btn-secondary" data-open-search>
+      {t.controls.search} (Pagefind)
+    </button>
+  </div>
+
+  <div id="archive-groups">
+    {years.map(([year, items]) => (
+      <section class="archive-year-group" data-year-group>
+        <h2 class="archive-year-title">
+          <span>{year}</span>
+          <span class="archive-year-count">{items.length}</span>
+        </h2>
+        <ul class="ledger-list">
+          {items.map((post) => {
+            const url = getPostUrl(post);
+            const iso = formatIsoDate(post.data.year, post.data.month, post.data.day);
+            const readingTime = getReadingTimeMinutes(post.body);
+            const searchable = `${post.data.title} ${post.data.tags.join(' ')} ${post.data.categories.join(' ')}`.toLowerCase();
+            return (
+              <li class="ledger-row" data-archive-item data-search={searchable}>
+                <time class="ledger-date" datetime={iso}>
+                  {formatDate(post.data.date, lang)}
+                </time>
+                <div class="ledger-body">
+                  <h3>
+                    <a href={url}>{post.data.title}</a>
+                  </h3>
+                  <p class="ledger-desc">{getPostExcerpt(post, 150)}</p>
+                  <div class="ledger-meta-inline">
+                    <span class="mono-data">{t.posts.readingTime(readingTime)}</span>
+                    {post.data.tags.slice(0, 4).map((tag) => (
+                      <a href={`/${lang}/tags/${hugoUrlize(tag)}/`} style="color: var(--text-muted); text-decoration: none;">
+                        #{tag}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))}
+  </div>
+
+  <script is:inline>
+    (function () {
+      var input = document.getElementById('archive-filter-input');
+      if (!input) return;
+      input.addEventListener('input', function () {
+        var q = input.value.trim().toLowerCase();
+        var groups = document.querySelectorAll('[data-year-group]');
+        groups.forEach(function (group) {
+          var visible = 0;
+          group.querySelectorAll('[data-archive-item]').forEach(function (item) {
+            var hay = item.getAttribute('data-search') || '';
+            var match = !q || hay.indexOf(q) !== -1;
+            item.hidden = !match;
+            if (match) visible++;
+          });
+          group.hidden = visible === 0;
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

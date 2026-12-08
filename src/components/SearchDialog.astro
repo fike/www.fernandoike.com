@@ -1,0 +1,144 @@
+---
+import type { Lang } from '../data/site';
+import { UI } from '../data/i18n';
+
+export interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = UI[lang];
+---
+
+<dialog
+  id="search-dialog"
+  class="search-dialog"
+  aria-labelledby="search-dialog-title"
+  data-msg-empty={t.controls.searchEmptyPrompt}
+  data-msg-none={t.controls.searchNoResults}
+  data-msg-unavail={t.controls.searchUnavailable}
+>
+  <div class="search-dialog-head">
+    <h2 id="search-dialog-title">{t.controls.searchTitle}</h2>
+    <button type="button" class="icon-btn" id="search-close-btn" aria-label={t.controls.close}>
+      <span aria-hidden="true">×</span>
+      <span>{t.controls.close}</span>
+    </button>
+  </div>
+
+  <div class="search-dialog-body">
+    <div class="search-input-row">
+      <label for="pagefind-search-input">{t.controls.searchLabel}</label>
+      <input
+        id="pagefind-search-input"
+        type="search"
+        placeholder={t.controls.searchPlaceholder}
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </div>
+    <p id="search-status" class="search-status" aria-live="polite">{t.controls.searchEmptyPrompt}</p>
+    <ul id="search-results" class="search-results"></ul>
+  </div>
+</dialog>
+
+<script is:inline>
+  (function () {
+    var dialog = document.getElementById('search-dialog');
+    var input = document.getElementById('pagefind-search-input');
+    var statusEl = document.getElementById('search-status');
+    var resultsEl = document.getElementById('search-results');
+    var closeBtn = document.getElementById('search-close-btn');
+    if (!dialog || !input || !statusEl || !resultsEl) return;
+
+    var pagefind = null;
+    var timer = null;
+
+    async function ensurePagefind() {
+      if (pagefind) return pagefind;
+      try {
+        var mod = await import('/pagefind/pagefind.js');
+        await mod.init();
+        pagefind = mod;
+        return pagefind;
+      } catch (_) {
+        statusEl.textContent = dialog.getAttribute('data-msg-unavail') || '';
+        return null;
+      }
+    }
+
+    function openDialog() {
+      if (typeof dialog.showModal === 'function' && !dialog.open) {
+        dialog.showModal();
+        input.focus();
+        ensurePagefind();
+      }
+    }
+
+    document.querySelectorAll('[data-open-search]').forEach(function (btn) {
+      btn.addEventListener('click', openDialog);
+    });
+
+    if (closeBtn) {
+      closeBtn.addEventListener('click', function () {
+        dialog.close();
+      });
+    }
+
+    dialog.addEventListener('click', function (e) {
+      if (e.target === dialog) {
+        dialog.close();
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      var tag = document.activeElement && document.activeElement.tagName;
+      var inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+      if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !inField && !dialog.open)) {
+        e.preventDefault();
+        openDialog();
+      }
+    });
+
+    async function runSearch(query) {
+      var q = query.trim();
+      resultsEl.textContent = '';
+      if (q.length < 2) {
+        statusEl.textContent = dialog.getAttribute('data-msg-empty') || '';
+        return;
+      }
+      var pf = await ensurePagefind();
+      if (!pf) return;
+      var search = await pf.search(q);
+      var slice = search.results.slice(0, 12);
+      if (slice.length === 0) {
+        statusEl.textContent = dialog.getAttribute('data-msg-none') || '';
+        return;
+      }
+      var items = await Promise.all(slice.map(function (r) { return r.data(); }));
+      statusEl.textContent = search.results.length + ' result(s)';
+      items.forEach(function (item) {
+        var li = document.createElement('li');
+        li.className = 'search-result-item';
+        var a = document.createElement('a');
+        a.href = item.url;
+        a.textContent = (item.meta && item.meta.title) ? item.meta.title : item.url;
+        li.appendChild(a);
+        if (item.excerpt) {
+          var p = document.createElement('p');
+          p.innerHTML = item.excerpt;
+          li.appendChild(p);
+        }
+        resultsEl.appendChild(li);
+      });
+    }
+
+    input.addEventListener('input', function () {
+      clearTimeout(timer);
+      var val = input.value;
+      timer = setTimeout(function () {
+        runSearch(val);
+      }, 140);
+    });
+  })();
+</script>
