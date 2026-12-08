@@ -11,6 +11,10 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as Lang;
 const altLang: Lang = lang === 'pt' ? 'en' : 'pt';
 const t = UI[lang];
+
+function resolveUrl(url: string | Record<Lang, string>): string {
+  return typeof url === 'string' ? url : url[lang];
+}
 ---
 
 <BaseLayout
@@ -52,10 +56,19 @@ const t = UI[lang];
           </div>
           <div class="project-entry-foot">
             <span>{project.stack}</span>
-            {project.repoUrl && (
-              <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
-                {t.projects.sourceLink} →
-              </a>
+            {(project.docsUrl || project.repoUrl) && (
+              <span class="project-links-inline">
+                {project.docsUrl && (
+                  <a href={project.docsUrl} target="_blank" rel="noopener noreferrer">
+                    {t.projects.docsLink} →
+                  </a>
+                )}
+                {project.repoUrl && (
+                  <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
+                    {t.projects.sourceLink} →
+                  </a>
+                )}
+              </span>
             )}
           </div>
         </li>
@@ -63,7 +76,7 @@ const t = UI[lang];
     </ul>
   </section>
 
-  <section class="section-band">
+  <section class="section-band" id="contributions">
     <div class="section-head">
       <h2>{t.projects.contribSection}</h2>
     </div>
@@ -73,8 +86,30 @@ const t = UI[lang];
         <li class="ledger-row">
           <span class="ledger-date">{item.role[lang]}</span>
           <div class="ledger-body">
-            <h3>{item.name}</h3>
+            <h3>
+              <a href={item.primaryUrl} target="_blank" rel="noopener noreferrer">
+                {item.name}
+              </a>
+            </h3>
             <p class="ledger-desc">{item.detail[lang]}</p>
+            <ul class="contrib-links" role="list">
+              {item.links.map((link) => {
+                const href = resolveUrl(link.url);
+                const isExternal = href.startsWith('http://') || href.startsWith('https://');
+                return (
+                  <li>
+                    <a
+                      class="tag-pill"
+                      href={href}
+                      target={isExternal ? '_blank' : undefined}
+                      rel={isExternal ? 'noopener noreferrer' : undefined}
+                    >
+                      {link.label[lang]}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         </li>
       ))}

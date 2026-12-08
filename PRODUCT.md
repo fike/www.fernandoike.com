@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Astro 5 static SSG + TypeScript + Modern CSS + Shiki + Pagefind
+Astro 7 static SSG + TypeScript + Modern CSS + Shiki + Pagefind
 
 ## Users
 

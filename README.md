@@ -1,6 +1,6 @@
 # www.fernandoike.com
 
-Personal engineering hub and bilingual technical publication by **Fernando Ike (`@fike`)**, built with **Astro 5**, **TypeScript**, **Shiki**, **Pagefind**, and modern CSS (`light-dark()`, `@view-transition`, scroll-driven progress).
+Personal engineering hub and bilingual technical publication by **Fernando Ike (`@fike`)**, built with **Astro 7**, **Node 24**, **TypeScript**, **Shiki**, **Pagefind**, and modern CSS (`light-dark()`, `@view-transition`, scroll-driven progress).
 
 ## Commands
 

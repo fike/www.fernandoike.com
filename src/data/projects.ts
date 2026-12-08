@@ -7,6 +7,7 @@ export interface ProjectItem {
   status: 'oss' | 'preview';
   featured: boolean;
   repoUrl?: string;
+  docsUrl?: string;
   license?: string;
   summary: Record<Lang, string>;
 }
@@ -19,6 +20,7 @@ export const PROJECTS: ProjectItem[] = [
     status: 'oss',
     featured: true,
     repoUrl: 'https://github.com/fike/uirapia',
+    docsUrl: 'https://fike.github.io/uirapia/',
     license: 'Apache-2.0',
     summary: {
       pt: 'Motor de Application Security open-source em binário único e zero-Docker, projetado desde a base para Developer Experience sub-segundo e integração nativa com agentes de código de IA (SAST, Secrets, SCA alcançável e IaC).',
@@ -32,6 +34,7 @@ export const PROJECTS: ProjectItem[] = [
     status: 'oss',
     featured: true,
     repoUrl: 'https://github.com/fike/molock',
+    docsUrl: 'https://fike.github.io/molock/',
     license: 'Open Source',
     summary: {
       pt: 'Mock server de alta vazão para pipelines de CI/CD e testes de estresse, construído em Rust com Actix-web, endpoints configuráveis, integração nativa com OpenTelemetry e proveniência SLSA 2.',
@@ -90,43 +93,142 @@ export const PROJECTS: ProjectItem[] = [
   },
 ];
 
+export interface ContributionLink {
+  label: Record<Lang, string>;
+  url: string | Record<Lang, string>;
+}
+
 export interface ContributionItem {
   name: string;
+  primaryUrl: string;
   role: Record<Lang, string>;
   detail: Record<Lang, string>;
+  links: ContributionLink[];
 }
 
 export const CONTRIBUTIONS: ContributionItem[] = [
   {
     name: 'Debian',
+    primaryUrl: 'https://www.debian.org/',
     role: { pt: 'Contribuidor & Empacotamento', en: 'Contributor & Packaging' },
     detail: {
-      pt: 'Empacotamento (.deb, pbuilder/pdebuild), documentação, organização de atividades comunitárias no FISL e incentivo à comunidade Debian Brasil.',
-      en: 'Debian packaging (.deb, pbuilder/pdebuild), documentation, and community advocacy in Debian Brasil.',
+      pt: 'Empacotamento (.deb, pbuilder/pdebuild), relatórios de bugs, subdiretório debian/ upstream e atividades comunitárias no Debian Brasil e FISL.',
+      en: 'Debian packaging (.deb, pbuilder/pdebuild), bug reports, upstream debian/ packaging, and community advocacy in Debian Brasil.',
     },
+    links: [
+      { label: { pt: 'Debian', en: 'Debian' }, url: 'https://www.debian.org/' },
+      { label: { pt: 'Debian Brasil', en: 'Debian Brasil' }, url: 'https://debianbrasil.org.br/' },
+      {
+        label: { pt: 'PR PostgREST #299 (debian/)', en: 'PostgREST PR #299 (debian/)' },
+        url: 'https://github.com/PostgREST/postgrest/pull/299',
+      },
+      {
+        label: { pt: 'Artigos sobre Debian', en: 'Debian articles' },
+        url: { pt: '/pt/tags/debian/', en: '/en/tags/debian/' },
+      },
+    ],
   },
   {
-    name: 'PostgreSQL Brasil',
+    name: 'PostgreSQL Brasil & Ecossistema PG',
+    primaryUrl: 'https://www.postgresql.org.br/',
     role: { pt: 'Comunidade & Infraestrutura', en: 'Community & Infrastructure' },
     detail: {
-      pt: 'Organização de encontros e PGBR, administração de listas/infraestrutura e criação do utilitário pgvm para múltiplos ambientes PostgreSQL.',
-      en: 'Event organization (PGBR), mailing list and infrastructure administration, and creation of the pgvm environment manager.',
+      pt: 'Organização de encontros (PGBR), administração de listas/infraestrutura e contribuições open-source ao ecossistema PostgreSQL (pgvm, pydantic, asyncpg).',
+      en: 'Event organization (PGBR), mailing list and infrastructure administration, and open-source contributions to the PostgreSQL ecosystem (pgvm, pydantic, asyncpg).',
     },
+    links: [
+      { label: { pt: 'PostgreSQL Brasil', en: 'PostgreSQL Brasil' }, url: 'https://www.postgresql.org.br/' },
+      {
+        label: { pt: 'PRs no pgvm', en: 'pgvm PRs' },
+        url: 'https://github.com/guedes/pgvm/pulls?q=is%3Apr+author%3Afike',
+      },
+      {
+        label: { pt: 'PR Pydantic #2567', en: 'Pydantic PR #2567' },
+        url: 'https://github.com/pydantic/pydantic/pull/2567',
+      },
+      {
+        label: { pt: 'PR asyncpg #717', en: 'asyncpg PR #717' },
+        url: 'https://github.com/MagicStack/asyncpg/pull/717',
+      },
+      {
+        label: { pt: 'Artigos PostgreSQL (PT)', en: 'PostgreSQL articles (PT)' },
+        url: '/pt/tags/postgresql/',
+      },
+    ],
   },
   {
-    name: 'DevOpsDays São Paulo & Docker SP',
-    role: { pt: 'Co-organizador & Mentor', en: 'Co-organizer & Mentor' },
+    name: 'DevOpsDays São Paulo & Ecossistema Docker',
+    primaryUrl: 'https://devopsdays.org/events/2019-sao-paulo/welcome/',
+    role: { pt: 'Co-organizador & Contribuidor', en: 'Co-organizer & Contributor' },
     detail: {
-      pt: 'Curadoria técnica, organização do DevOpsDays São Paulo e co-organização do Meetup Docker São Paulo e Docker Global Mentor Week.',
-      en: 'Program curation and co-organization of DevOpsDays São Paulo, Docker São Paulo Meetup, and Docker Global Mentor Week.',
+      pt: 'Curadoria e co-organização do DevOpsDays São Paulo (2018 a 2020), co-organização do Meetup Docker São Paulo e contribuição upstream ao Moby/Docker.',
+      en: 'Program curation and co-organization of DevOpsDays São Paulo (2018 to 2020), Docker São Paulo Meetup, and upstream contribution to Moby/Docker.',
     },
+    links: [
+      {
+        label: { pt: 'DevOpsDays SP 2019', en: 'DevOpsDays SP 2019' },
+        url: 'https://devopsdays.org/events/2019-sao-paulo/welcome/',
+      },
+      {
+        label: { pt: 'PRs devopsdays-web', en: 'devopsdays-web PRs' },
+        url: 'https://github.com/devopsdays/devopsdays-web/pulls?q=is%3Apr+author%3Afike',
+      },
+      {
+        label: { pt: 'PR Moby/Docker #31201', en: 'Moby/Docker PR #31201' },
+        url: 'https://github.com/moby/moby/pull/31201',
+      },
+      {
+        label: { pt: 'Meetup Docker SP', en: 'Docker SP Meetup' },
+        url: 'https://www.meetup.com/Docker-Sao-Paulo/',
+      },
+      {
+        label: { pt: 'Artigos DevOpsDays (PT)', en: 'DevOpsDays articles (PT)' },
+        url: '/pt/tags/devopsdays/',
+      },
+    ],
+  },
+  {
+    name: 'AppSec, CD Foundation & Cloud-Native',
+    primaryUrl: 'https://github.com/ZupIT/horusec/pulls?q=is%3Apr+author%3Afike',
+    role: { pt: 'Contribuições Upstream', en: 'Upstream Contributions' },
+    detail: {
+      pt: 'Contribuições em ferramentas de segurança e entrega contínua, incluindo suporte arm64 e Alpine Linux no Horusec, política de telemetria no TOC da Continuous Delivery Foundation, go-isatty e m1k1o/neko.',
+      en: 'Contributions to security and continuous delivery tooling, including arm64 and Alpine Linux support in Horusec, telemetry policy in the Continuous Delivery Foundation TOC, go-isatty, and m1k1o/neko.',
+    },
+    links: [
+      {
+        label: { pt: 'PRs no Horusec', en: 'Horusec PRs' },
+        url: 'https://github.com/ZupIT/horusec/pulls?q=is%3Apr+author%3Afike',
+      },
+      {
+        label: { pt: 'PR CD Foundation TOC #89', en: 'CD Foundation TOC PR #89' },
+        url: 'https://github.com/cdfoundation/toc/pull/89',
+      },
+      {
+        label: { pt: 'PRs no Neko', en: 'Neko PRs' },
+        url: 'https://github.com/m1k1o/neko/pulls?q=is%3Apr+author%3Afike',
+      },
+      {
+        label: { pt: 'PR go-isatty #3', en: 'go-isatty PR #3' },
+        url: 'https://github.com/mattn/go-isatty/pull/3',
+      },
+    ],
   },
   {
     name: 'Zabbix & OpenTelemetry',
+    primaryUrl: 'https://opentelemetry.io/',
     role: { pt: 'Monitoramento & Observabilidade', en: 'Monitoring & Observability' },
     detail: {
-      pt: 'Contribuições, guias práticos de instrumentação distribuída e aplicação de telemetria em sistemas de alta escala.',
-      en: 'Contributions, practical distributed instrumentation guides, and production telemetry implementations.',
+      pt: 'Monitoramento, instrumentação distribuída com OpenTelemetry e produção de guias práticos sobre observabilidade em sistemas modernos.',
+      en: 'Monitoring, distributed instrumentation with OpenTelemetry, and practical guides on observability in modern systems.',
     },
+    links: [
+      { label: { pt: 'OpenTelemetry', en: 'OpenTelemetry' }, url: 'https://opentelemetry.io/' },
+      { label: { pt: 'Zabbix', en: 'Zabbix' }, url: 'https://www.zabbix.com/' },
+      {
+        label: { pt: 'Artigo: Observabilidade com OTel', en: 'Article: Observability with OTel (PT)' },
+        url: '/pt/2021/11/02/observabilidade-com-opentelemetry/',
+      },
+    ],
   },
 ];
