@@ -16,11 +16,11 @@
     "verify": "node scripts/verify-build.mjs"
   },
   "dependencies": {
-    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/markdown-remark": "^7.4.0",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.7",
     "@resvg/resvg-js": "^2.6.2",
-    "astro": "^7.4.14",
+    "astro": "^7.5.0",
     "image-size": "^2.0.2",
     "js-yaml": "^4.1.0",
     "pagefind": "^1.6.0",
